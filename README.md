@@ -2,8 +2,6 @@
   <img src="assets/logo.png" alt="YouSuite!" width="420">
 </p>
 
-# you-suite
-
 Lazy `you-*` commands for package and service chores, so you don't have to
 remember which distro you're on and/or write unnecessarily absurd commands. Written in Rust with no dependencies.
 
