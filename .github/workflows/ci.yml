@@ -41,7 +41,7 @@ jobs:
           DIST="you-suite-${GITHUB_REF_NAME}-${{ matrix.target }}"
           mkdir "$DIST"
           find "target/${{ matrix.target }}/release" -maxdepth 1 -type f -executable -exec cp {} "$DIST/" \;
-          cp LICENSE* "$DIST/"
+          cp COPYING "$DIST/"
           tar -czf "$DIST.tar.gz" "$DIST"
           sha256sum "$DIST.tar.gz" > "$DIST.tar.gz.sha256"
 
