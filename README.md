@@ -66,7 +66,8 @@ prints the package commands instead of running them.
 
 Started as bash aliases and functions.  
 Ported to Rust using Claude Sonnet 5.6.  
-Audited by 4180.
+Audited by 4180. This is a semi-personal project. 
+It will be updated, because I actually use and depend on this.
 
 ## License
 
