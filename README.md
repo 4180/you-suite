@@ -12,12 +12,12 @@ Distros name packages differently: Debian’s `ninja-build` is just `ninja` on
 Void. `you-install` offers to install the right one instead. Typing a command
 you don’t have offers to install it too (bash, after `you setup`).
 
-![finding ninja on Void](demos/packages.gif)
+![installing ninja after a wrong name](demos/did-you-mean.gif)
 
-### Forgot what you called it?
-Tab completes the packages you installed.
+### Need a command?
+Run `you` for the handbook and feature switches.
 
-![completing an installed package](demos/completion.gif)
+![looking up a command in the menu](demos/menu.gif)
 
 ### Is that service on?
 `you-toggle` tells you, then offers to flip it. Tab lists the services.
