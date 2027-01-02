@@ -1,6 +1,9 @@
 //! `you-browse`: open a DuckDuckGo search in the default browser.
 use crate::system::{cmd, dry_run, run};
+use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
+use std::thread::sleep;
+use std::time::Duration;
 
 fn encode(s: &str) -> String {
     s.bytes()
@@ -15,17 +18,30 @@ fn encode(s: &str) -> String {
 
 pub fn browse(words: &[String]) -> Result<(), String> {
     let url = format!("https://duckduckgo.com/?q={}", encode(&words.join(" ")));
-    let command = cmd(&["setsid", "-f", "xdg-open", &url], &[]);
+    let command = cmd(&["xdg-open", &url], &[]);
     if dry_run() {
         return run(&command);
     }
-    Command::new(&command[0])
+    // Its own process group, so Ctrl+C in the terminal leaves the browser open.
+    let mut child = Command::new(&command[0])
         .args(&command[1..])
+        .process_group(0)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .status()
-        .map_err(|e| format!("cannot run setsid: {e}"))?;
+        .spawn()
+        .map_err(|e| format!("cannot run xdg-open: {e}"))?;
+    // Catch quick failures without waiting for the browser to close.
+    for _ in 0..20 {
+        if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
+            return if status.success() {
+                Ok(())
+            } else {
+                Err(format!("could not open a browser ({status})"))
+            };
+        }
+        sleep(Duration::from_millis(100));
+    }
     Ok(())
 }
 
