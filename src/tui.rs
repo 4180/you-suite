@@ -137,8 +137,8 @@ pub fn run() -> Result<(), String> {
             _ => 1,
         };
         match &key[..n] {
-            b"" | b"\x03" => return Ok(()),
-            b"q" | b"\x1b" if page == Page::Main => return Ok(()),
+            b"" | b"\x03" => break,
+            b"q" | b"\x1b" if page == Page::Main => break,
             b"q" | b"\x1b" => {
                 at = MENU.iter().position(|m| m.2 == page).unwrap_or(0);
                 page = Page::Main;
@@ -150,4 +150,7 @@ pub fn run() -> Result<(), String> {
             _ => {}
         }
     }
+    // Erase the menu so quitting leaves the terminal as it was.
+    print!("\x1b[{drawn}A\x1b[J");
+    Ok(())
 }
