@@ -22,7 +22,11 @@ pub fn remove(d: Distro, pkgs: &[String]) -> Vec<Cmd> {
 
 pub fn update(d: Distro) -> Vec<Cmd> {
     match d {
-        Distro::Void => vec![cmd(&["sudo", "xbps-install", "-Syu"], &[])],
+        // xbps refuses to upgrade the system while it is outdated itself.
+        Distro::Void => vec![
+            cmd(&["sudo", "xbps-install", "-Syu", "xbps"], &[]),
+            cmd(&["sudo", "xbps-install", "-Syu"], &[]),
+        ],
         Distro::Debian => vec![
             cmd(&["sudo", "apt-get", "update"], &[]),
             cmd(&["sudo", "apt-get", "upgrade", "--with-new-pkgs"], &[]),
