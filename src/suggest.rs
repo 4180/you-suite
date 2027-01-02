@@ -36,6 +36,15 @@ fn one_edit(a: &str, b: &str) -> bool {
     a != b && a.len() - start - end <= 1 && b.len() - start - end <= 1
 }
 
+/// The first meaningful part of a name that is itself a package.
+fn by_words(wanted: &str, available: &HashSet<String>) -> Option<String> {
+    wanted
+        .split(['-', '_'])
+        .filter(|w| w.len() >= 3 && !["dev", "devel", "git", "bin", "doc", "lib"].contains(w))
+        .find(|w| *w != wanted && available.contains(*w))
+        .map(String::from)
+}
+
 /// Best guess for a missing package. Only returns names that really exist.
 fn guess(d: Distro, wanted: &str, available: &HashSet<String>) -> Option<String> {
     let known = NAMES.iter().filter_map(|&(debian, void)| match d {
@@ -78,7 +87,8 @@ pub fn install(d: Distro, pkgs: &[String]) -> Result<(), String> {
     let Ok(names) = available(d) else { return Err(error) };
     let mut fixed = pkgs.to_vec();
     for name in fixed.iter_mut().filter(|n| !names.contains(*n)) {
-        let Some(better) = guess(d, name, &names) else { return Err(error) };
+        let words = || settings::enabled("search_words").then(|| by_words(name, &names)).flatten();
+        let Some(better) = guess(d, name, &names).or_else(words) else { return Err(error) };
         if !confirm(&format!("Did you mean \"{better}\" instead of \"{name}\"? Install it?"))? {
             return Err(error);
         }
@@ -125,6 +135,13 @@ mod tests {
         let debian = set(&["ninja-build"]);
         assert_eq!(guess(Distro::Debian, "ninja", &debian).as_deref(), Some("ninja-build"));
         assert_eq!(guess(Distro::Void, "zzzzzz", &void), None);
+    }
+
+    #[test]
+    fn searches_by_words() {
+        let names = set(&["wine", "dev"]);
+        assert_eq!(by_words("wine-staging", &names).as_deref(), Some("wine"));
+        assert_eq!(by_words("foo-dev", &names), None);
     }
 
     #[test]

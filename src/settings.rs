@@ -8,9 +8,10 @@ pub struct Feature {
     default: bool,
 }
 
-pub const FEATURES: [Feature; 3] = [
+pub const FEATURES: [Feature; 4] = [
     Feature { key: "did_you_mean", name: "Did you mean?", about: "Suggest a name when install fails", default: true },
     Feature { key: "missing_commands", name: "Missing commands", about: "Offer to install unknown commands", default: true },
+    Feature { key: "search_words", name: "Search by words", about: "wine-staging also finds wine", default: false },
     Feature { key: "confirm_toggle", name: "Confirm toggles", about: "Ask before changing a service", default: true },
 ];
 
