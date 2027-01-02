@@ -9,7 +9,7 @@ remember which distro you're on and/or write unnecessarily absurd commands. Writ
 
 ### Struggling with name conventions?
 Distros name packages differently: Debian’s `ninja-build` is just `ninja` on
-Void. `you-install` asks "Did you mean?" and offers the right one. Typing a command
+Void. `you-install` offers to install the right one instead. Typing a command
 you don’t have offers to install it too (bash, after `you setup`).
 
 ![finding ninja on Void](demos/packages.gif)

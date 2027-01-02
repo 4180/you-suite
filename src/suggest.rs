@@ -89,7 +89,7 @@ pub fn install(d: Distro, pkgs: &[String]) -> Result<(), String> {
     for name in fixed.iter_mut().filter(|n| !names.contains(*n)) {
         let words = || settings::enabled("search_words").then(|| by_words(name, &names)).flatten();
         let Some(better) = guess(d, name, &names).or_else(words) else { return Err(error) };
-        if !confirm(&format!("Did you mean \"{better}\" instead of \"{name}\"? Install it?"))? {
+        if !confirm(&format!("\"{name}\" not found. Install \"{better}\" instead?"))? {
             return Err(error);
         }
         *name = better;
