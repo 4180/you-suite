@@ -1,4 +1,4 @@
-# Bash completion for the you-* commands.
+# Bash integration: tab completion and the missing-command hook.
 _you_complete() {
     local cur=${COMP_WORDS[COMP_CWORD]} cmd=${COMP_WORDS[0]##*/}
     cmd=${cmd#you-}

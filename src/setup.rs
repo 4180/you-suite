@@ -1,15 +1,18 @@
-//! `you setup`: adds tab completion to ~/.bashrc.
+//! `you setup`: hooks the shell integration into ~/.bashrc.
 use std::fs::OpenOptions;
 use std::io::{BufRead, ErrorKind, Write};
 use std::path::PathBuf;
 
-const LINE: &str = "source <(you completions bash)";
+const LINE: &str = "source <(you init bash)";
 
-/// True if an uncommented line already loads the completions.
+/// True if an uncommented line already loads it (`completions` is the old name).
 fn is_set_up(bashrc: &str) -> bool {
     bashrc
         .lines()
-        .any(|l| !l.trim_start().starts_with('#') && l.contains("you completions bash"))
+        .any(|l| {
+            !l.trim_start().starts_with('#')
+                && (l.contains("you init bash") || l.contains("you completions bash"))
+        })
 }
 
 pub fn setup() -> Result<(), String> {
@@ -24,7 +27,7 @@ pub fn setup() -> Result<(), String> {
         Err(e) => return Err(fail(e)),
     };
     if is_set_up(&current) {
-        println!("Tab completion is already set up.");
+        println!("Shell integration is already set up.");
         return Ok(());
     }
 
@@ -37,7 +40,7 @@ pub fn setup() -> Result<(), String> {
     }
 
     let mut file = OpenOptions::new().create(true).append(true).open(&path).map_err(fail)?;
-    write!(file, "\n# you: tab completion\n{LINE}\n").map_err(fail)?;
+    write!(file, "\n# you: shell integration\n{LINE}\n").map_err(fail)?;
     println!("Done. Open a new shell to use it.");
     Ok(())
 }
@@ -49,6 +52,7 @@ mod tests {
     #[test]
     fn ignores_commented_lines() {
         assert!(is_set_up("alias a=b\nsource <(you completions bash)\n"));
+        assert!(is_set_up("source <(you init bash)\n"));
         assert!(!is_set_up("# source <(you completions bash)\n"));
     }
 }

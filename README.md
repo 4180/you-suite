@@ -55,7 +55,7 @@ Works in bash for `you-install`, `you-remove` and `you-toggle`. Run once:
 
     you setup
 
-It asks before adding `source <(you completions bash)` to `~/.bashrc`.
+It asks before adding `source <(you init bash)` to `~/.bashrc`.
 
 ## Dry run
 

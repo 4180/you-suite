@@ -19,7 +19,7 @@ const USAGE: &str = "usage:
   you-toggle <service>    you setup (tab completion)
 Set YOU_DRY_RUN=1 to print package commands instead of running them.";
 
-const COMPLETION: &str = include_str!("completion.bash");
+const INIT: &str = include_str!("init.bash");
 
 // Rust ignores SIGPIPE by default, which turns `| head` into a panic.
 extern "C" {
@@ -73,7 +73,7 @@ fn dispatch(command: &str, args: &[String]) -> Result<(), String> {
         ("help" | "-h" | "--help", _) => println!("{USAGE}"),
         ("__not_found", [name]) => return suggest::not_found(detect()?, name),
         ("setup", []) => return setup::setup(),
-        ("completions", [shell]) if shell == "bash" => print!("{COMPLETION}"),
+        ("init" | "completions", [shell]) if shell == "bash" => print!("{INIT}"),
         ("__complete", [what, prefix]) => return complete(what, prefix),
         ("browse", [_, ..]) => return browse::browse(args),
         ("install", _) => {
