@@ -8,3 +8,13 @@ _you_complete() {
     mapfile -t COMPREPLY < <(you __complete "$cmd" "$cur" 2>/dev/null)
 }
 complete -F _you_complete you-toggle you-install you-remove
+
+# Offer to install missing commands, only when someone is there to answer.
+command_not_found_handle() {
+    if [[ -t 0 && -t 1 ]] && command -v you >/dev/null; then
+        you __not_found "$1"
+    else
+        printf '%s: command not found\n' "$1" >&2
+    fi
+    return 127
+}

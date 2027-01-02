@@ -1,6 +1,5 @@
 //! `you-toggle`: enable or disable a service (runit or systemd).
-use crate::system::{capture, cmd, has_systemd, run, Distro};
-use std::io::{BufRead, Write};
+use crate::system::{capture, cmd, confirm, has_systemd, run, Distro};
 use std::path::Path;
 use std::process::Command;
 
@@ -78,14 +77,6 @@ fn is_enabled(init: Init, svc: &str) -> Result<bool, String> {
             }
         }
     }
-}
-
-fn confirm(question: &str) -> Result<bool, String> {
-    print!("{question} [y/N] ");
-    std::io::stdout().flush().map_err(|e| e.to_string())?;
-    let mut answer = String::new();
-    std::io::stdin().lock().read_line(&mut answer).map_err(|e| e.to_string())?;
-    Ok(answer.starts_with(['y', 'Y']))
 }
 
 pub fn toggle(d: Distro, svc: &str) -> Result<(), String> {

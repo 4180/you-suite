@@ -1,4 +1,5 @@
 //! Detects the system and runs external commands.
+use std::io::{BufRead, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -66,6 +67,15 @@ pub fn capture(c: &Cmd) -> Result<String, String> {
         return Err(format!("`{}` failed ({})", c.join(" "), out.status));
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// Asks a yes/no question. Anything but "y" means no.
+pub fn confirm(question: &str) -> Result<bool, String> {
+    print!("{question} [y/N] ");
+    std::io::stdout().flush().map_err(|e| e.to_string())?;
+    let mut answer = String::new();
+    std::io::stdin().lock().read_line(&mut answer).map_err(|e| e.to_string())?;
+    Ok(answer.starts_with(['y', 'Y']))
 }
 
 pub fn has_systemd() -> bool {

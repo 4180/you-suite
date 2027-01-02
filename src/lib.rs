@@ -2,6 +2,7 @@ mod browse;
 mod pkg;
 mod service;
 mod setup;
+mod suggest;
 mod system;
 
 use std::path::Path;
@@ -53,13 +54,14 @@ fn check_packages(args: &[String]) -> Result<(), String> {
 fn dispatch(command: &str, args: &[String]) -> Result<(), String> {
     match (command, args) {
         ("help" | "-h" | "--help", _) => println!("{USAGE}"),
+        ("__not_found", [name]) => return suggest::not_found(detect()?, name),
         ("setup", []) => return setup::setup(),
         ("completions", [shell]) if shell == "bash" => print!("{COMPLETION}"),
         ("__complete", [what, prefix]) => return complete(what, prefix),
         ("browse", [_, ..]) => return browse::browse(args),
         ("install", _) => {
             check_packages(args)?;
-            return run_all(pkg::install(detect()?, args));
+            return suggest::install(detect()?, args);
         }
         ("remove", _) => {
             check_packages(args)?;
