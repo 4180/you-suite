@@ -17,7 +17,15 @@ Set YOU_DRY_RUN=1 to print package commands instead of running them.";
 
 const COMPLETION: &str = include_str!("completion.bash");
 
+// Rust ignores SIGPIPE by default, which turns `| head` into a panic.
+extern "C" {
+    fn signal(signum: i32, handler: usize) -> usize;
+}
+const SIGPIPE: i32 = 13;
+
 pub fn main() {
+    // SAFETY: restores the default handler (0) before any other work.
+    unsafe { signal(SIGPIPE, 0) };
     let mut args: Vec<String> = std::env::args().collect();
     // Run as `you-install`, or as `you install`.
     let name = args

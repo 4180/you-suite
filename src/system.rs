@@ -1,5 +1,6 @@
 //! Detects the system and runs external commands.
 use std::io::{BufRead, Write};
+use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -49,7 +50,8 @@ pub fn run(c: &Cmd) -> Result<(), String> {
         .args(&c[1..])
         .status()
         .map_err(|e| format!("cannot run {}: {e}", c[0]))?;
-    if status.success() {
+    // Signal 13 is SIGPIPE: the reader (e.g. `head`) had enough.
+    if status.success() || status.signal() == Some(13) {
         Ok(())
     } else {
         Err(format!("`{}` failed ({status})", c.join(" ")))
