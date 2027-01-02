@@ -1,14 +1,18 @@
 mod browse;
 mod pkg;
 mod service;
+mod settings;
 mod setup;
 mod suggest;
 mod system;
+mod tui;
 
+use std::io::IsTerminal;
 use std::path::Path;
 use system::{detect, run, Cmd};
 
 const USAGE: &str = "usage:
+  you                     (menu)
   you-install <pkg>...    you-remove <pkg>...
   you-search <term>       you-list
   you-update              you-browse <words>...
@@ -38,7 +42,7 @@ pub fn main() {
     let command = match name.strip_prefix("you-") {
         Some(c) => c.to_string(),
         None if !args.is_empty() => args.remove(0),
-        None => "help".to_string(),
+        None => "menu".to_string(),
     };
 
     if let Err(e) = dispatch(&command, &args) {
@@ -61,6 +65,11 @@ fn check_packages(args: &[String]) -> Result<(), String> {
 
 fn dispatch(command: &str, args: &[String]) -> Result<(), String> {
     match (command, args) {
+        // Without a terminal there is nothing to draw on.
+        ("menu", []) if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() => {
+            return tui::run();
+        }
+        ("menu", []) => println!("{USAGE}"),
         ("help" | "-h" | "--help", _) => println!("{USAGE}"),
         ("__not_found", [name]) => return suggest::not_found(detect()?, name),
         ("setup", []) => return setup::setup(),

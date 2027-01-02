@@ -1,5 +1,6 @@
 //! "Did you mean?" for package names and missing commands.
 use crate::pkg;
+use crate::settings;
 use crate::system::{confirm, run, Distro};
 use std::collections::HashSet;
 
@@ -71,6 +72,9 @@ pub fn install(d: Distro, pkgs: &[String]) -> Result<(), String> {
         Ok(()) => return Ok(()),
         Err(e) => e,
     };
+    if !settings::enabled("did_you_mean") {
+        return Err(error);
+    }
     let Ok(names) = available(d) else { return Err(error) };
     let mut fixed = pkgs.to_vec();
     for name in fixed.iter_mut().filter(|n| !names.contains(*n)) {
@@ -90,6 +94,9 @@ pub fn install(d: Distro, pkgs: &[String]) -> Result<(), String> {
 /// Called by the shell hook when a command does not exist.
 pub fn not_found(d: Distro, command: &str) -> Result<(), String> {
     eprintln!("{command}: command not found");
+    if !settings::enabled("missing_commands") {
+        return Ok(());
+    }
     let names = available(d)?;
     let mapped = COMMANDS.iter().filter(|(c, _)| *c == command).map(|&(_, p)| p);
     let found = mapped.chain([command]).find(|p| !p.starts_with('-') && names.contains(*p));

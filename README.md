@@ -36,6 +36,10 @@ Tab completes the packages you installed.
 | `you-toggle <service>` | enable or disable a service, after asking | runit | systemd |
 | `you-browse <words>...` | search DuckDuckGo | `xdg-open` | `xdg-open` |
 
+## Menu
+
+Run `you` for the handbook, feature switches and about page.
+
 ## Install
 
 Needs Cargo 1.75 or newer.

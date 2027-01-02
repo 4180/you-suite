@@ -90,7 +90,7 @@ pub fn toggle(d: Distro, svc: &str) -> Result<(), String> {
     } else {
         ("DISABLED", "Enable", "Enabled")
     };
-    if !confirm(&format!("{svc} is {state}. {verb} it?"))? {
+    if crate::settings::enabled("confirm_toggle") && !confirm(&format!("{svc} is {state}. {verb} it?"))? {
         return Ok(());
     }
     let source = format!("{SV_DIR}/{svc}");
