@@ -1,5 +1,5 @@
 //! `you-toggle`: enable or disable a service (runit or systemd).
-use crate::system::{capture, cmd, confirm, has_systemd, run, Distro};
+use crate::system::{capture, cmd, confirm, dry_run, has_systemd, run, Distro};
 use std::path::Path;
 use std::process::Command;
 
@@ -102,7 +102,9 @@ pub fn toggle(d: Distro, svc: &str) -> Result<(), String> {
         (Init::Systemd, false) => cmd(&["sudo", "systemctl", "enable", "--now", "--", svc], &[]),
     };
     run(&command)?;
-    println!("{done} {svc}");
+    if !dry_run() {
+        println!("{done} {svc}");
+    }
     Ok(())
 }
 

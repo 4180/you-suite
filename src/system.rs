@@ -37,7 +37,7 @@ pub fn cmd(fixed: &[&str], extra: &[String]) -> Cmd {
 }
 
 pub fn dry_run() -> bool {
-    std::env::var_os("YOU_DRY_RUN").is_some()
+    std::env::var_os("YOU_DRY_RUN").is_some_and(|v| !v.is_empty() && v != "0")
 }
 
 /// Runs a command in the terminal. With YOU_DRY_RUN set, only prints it.
